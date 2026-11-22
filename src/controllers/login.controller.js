@@ -47,7 +47,6 @@ const loginController = async (req, res) => {
                 expiresIn: '2h'
             }
         );
-        console.log('Login SECRET:', process.env.JWT_SECRET);
 
         return res.status(200).json({
             mensaje: 'Inicio de sesión exitoso',

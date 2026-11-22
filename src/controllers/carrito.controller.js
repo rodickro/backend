@@ -86,15 +86,16 @@ const INcarritoController = async (req, res) => {
     }
 };
 
-
 // Mostrar carrito
 const OUTcarritoController = async (req, res) => {
 
     const id_cliente = req.user.id_cliente;
 
+    let connection = await database.promise().getConnection();
+
     try {
 
-        const [resultados] = await database.promise().query(
+        const [resultados] = await connection.query(
             queryCar.ShowCarrito,
             [id_cliente]
         );
@@ -114,7 +115,61 @@ const OUTcarritoController = async (req, res) => {
     }
 };
 
+const deleteProductoCarritoController = async (req, res) => {
+
+    const { id_carrito, id_detalle_carrito, id_variante } = req.query;
+    const id_cliente = req.user.id_cliente;
+
+    let connection;
+
+    try {
+
+        connection = await database.promise().getConnection();
+
+        await connection.beginTransaction();
+
+        const [eliminado] = await connection.query(
+            queryCar.deleteDCinCarrito,
+            [id_carrito, id_detalle_carrito, id_variante]
+        );
+
+        if (eliminado.affectedRows === 0) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                message: 'No se encontró el producto en el carrito'
+            });
+        }
+
+        await connection.commit();
+
+        return res.status(200).json({
+            message: 'Producto eliminado del carrito correctamente'
+        });
+
+    } catch (error) {
+
+        if (connection) {
+            await connection.rollback();
+        }
+
+        console.error('Error al eliminar producto del carrito:', error);
+
+        return res.status(500).json({
+            message: 'Error al eliminar el producto del carrito'
+        });
+
+    } finally {
+
+        if (connection) {
+            connection.release();
+        }
+
+    }
+};
+
 export default {
     INcarritoController,
-    OUTcarritoController
+    OUTcarritoController,
+    deleteProductoCarritoController
 };
