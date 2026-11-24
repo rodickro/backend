@@ -91,9 +91,10 @@ const OUTcarritoController = async (req, res) => {
 
     const id_cliente = req.user.id_cliente;
 
-    let connection = await database.promise().getConnection();
+    let connection;
 
     try {
+        connection = await database.promise().getConnection();
 
         const [resultados] = await connection.query(
             queryCar.ShowCarrito,
@@ -111,6 +112,12 @@ const OUTcarritoController = async (req, res) => {
         return res.status(500).json({
             message: "No se pudo mostrar el carrito"
         });
+
+    } finally {
+
+        if (connection) {
+            connection.release();
+        }
 
     }
 };
