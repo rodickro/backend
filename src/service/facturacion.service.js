@@ -44,7 +44,7 @@ const generarFacturacion = async (connection, datos) => {
             ruc,
             razon_social,
             direccion_fiscal,
-            id_pago
+            id_pedido
         ]
     );
 

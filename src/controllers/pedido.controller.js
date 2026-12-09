@@ -14,10 +14,10 @@ const generarPedidoController = async (req, res) => {
 
         if (!id_direccion || !id_carrito) {
 
-            return res.status(200).json({
+            return res.status(400).json({
                 tieneDirecciones: true,
                 message: 'No exite direccion o carrito para realizar el pedido ',
-                direcciones
+                direcciones: []
             });
         }
 

@@ -5,7 +5,7 @@ const selectAllProductsWhitFilter =
 
 
 
-const insertProduct = 'INSERT INTO producto(id_subcategoria,id_marca,id_genero,nombre,descripcion, precio, estado , fecha_registro,iamgen_url) VALUES(?,?,?,?,?,?,?,?,?)';
+const insertProduct = 'INSERT INTO producto(id_subcategoria,id_marca,id_genero,nombre,descripcion, precio, estado , fecha_registro,imagen_url) VALUES(?,?,?,?,?,?,?,?,?)';
 
 const alterProductData = 'UPDATE producto SET  ';
 const deleteProduct = 'DELETE FROM producto WHERE id_producto = ?';
