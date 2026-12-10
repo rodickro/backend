@@ -1,13 +1,13 @@
+
 import express from 'express';
 import cors from 'cors';
 import session from 'express-session';
 
 const app = express();
 
-
-
+// Permitir conexiones desde los puertos de desarrollo del frontend
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: ['http://localhost:5173', 'http://localhost:5174'],
     credentials: true
 }));
 

@@ -1,41 +1,24 @@
+
 import database from "../database.js";
 import queryProducts from "../sql/products.js";
 
 const callAllProducts = async (req, res) => {
-
-    const { categoria, genero, subcategoria, marca } = req.query;
-
-    let selectProductsQuery = queryProducts.selectAllProductsWhitFilter;
-    const queryParams = [];
-
-
     try {
+        // Obtener todos los productos junto con sus tallas disponibles.
+        // Los filtros se aplicarán localmente en el frontend.
+        const [products] = await database.promise().query(
+            queryProducts.selectAllProductsWhitFilter
+        );
 
-        if (categoria) {
-            selectProductsQuery += ' AND cat.nombre = ?';
-            queryParams.push(categoria);
-        }
-        if (genero) {
-            selectProductsQuery += ' AND gen.nombre = ?';
-            queryParams.push(genero);
-
-        }
-        if (subcategoria) {
-            selectProductsQuery += ' AND subcat.nombre = ?';
-            queryParams.push(subcategoria);
-        }
-        if (marca) {
-            selectProductsQuery += ' AND ma.nombre = ?';
-            queryParams.push(marca);
-        }
-        const [products] = await database.promise().query(selectProductsQuery, queryParams);
         res.json(products);
 
     } catch (error) {
         console.error('Error retrieving products:', error);
-        res.status(500).json({ error: 'Error retrieving products' });
+        res.status(500).json({
+            error: 'Error retrieving products'
+        });
     }
-}
+};
 
 export default { callAllProducts };
 
