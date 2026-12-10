@@ -2,19 +2,14 @@ import database from '../database.js';
 import queryUsers from '../sql/users.js';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
+import bcrypt from 'bcrypt';
 
 dotenv.config();
 
-
-import bcrypt from 'bcrypt';
-
 const loginController = async (req, res) => {
-
     const { correo, contraseña } = req.body;
-    console.log(contraseña)
 
     try {
-
         const [correos] = await database.promise().query(
             'SELECT * FROM cliente WHERE correo = ?',
             [correo]
@@ -26,9 +21,11 @@ const loginController = async (req, res) => {
             });
         }
 
+        const usuario = correos[0];
+
         const passwordMatch = await bcrypt.compare(
             contraseña,
-            correos[0].contrasenia
+            usuario.contrasenia
         );
 
         if (!passwordMatch) {
@@ -37,10 +34,11 @@ const loginController = async (req, res) => {
             });
         }
 
-        // Generar token JWT
+        // Generar token JWT incluyendo id_rol
         const token = jwt.sign(
             {
-                id_cliente: correos[0].id_cliente
+                id_cliente: usuario.id_cliente,
+                id_rol: usuario.id_rol
             },
             process.env.JWT_SECRET,
             {
@@ -50,25 +48,28 @@ const loginController = async (req, res) => {
 
         return res.status(200).json({
             mensaje: 'Inicio de sesión exitoso',
-            token: token
+            token: token,
+            usuario: {
+                id_cliente: usuario.id_cliente,
+                nombres: usuario.nombres,
+                apellidos: usuario.apellidos,
+                correo: usuario.correo,
+                id_rol: usuario.id_rol
+            }
         });
 
     } catch (error) {
-
         console.error(error);
-
         return res.status(500).json({
             mensaje: 'Error del servidor'
         });
     }
 };
-const registerController = async (req, res) => {
 
+const registerController = async (req, res) => {
     const { nombres, apellidos, dni, telefono, correo, contraseña } = req.body;
-    console.log(contraseña)
 
     try {
-
         const salt = bcrypt.genSaltSync(10);
         const hashedPassword = await bcrypt.hash(contraseña, salt);
 
@@ -76,7 +77,6 @@ const registerController = async (req, res) => {
             queryUsers.insertClient,
             [nombres, apellidos, dni, telefono, correo, hashedPassword]
         );
-
 
         res.status(201).json({
             message: 'Cliente registrado correctamente',
