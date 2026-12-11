@@ -175,8 +175,83 @@ const deleteProductoCarritoController = async (req, res) => {
     }
 };
 
+const updateCantidadCarritoController = async (req, res) => {
+    const { id_detalle_carrito, cantidad } = req.body;
+    const id_cliente = req.user.id_cliente;
+
+    const nuevaCantidad = Number(cantidad);
+
+    if (!id_detalle_carrito || !Number.isInteger(nuevaCantidad) || nuevaCantidad < 1) {
+        return res.status(400).json({
+            message: 'La cantidad debe ser un número entero mayor o igual a 1'
+        });
+    }
+
+    let connection;
+
+    try {
+        connection = await database.promise().getConnection();
+        await connection.beginTransaction();
+
+        const [filas] = await connection.query(
+            queryCar.selectDetalleConStock,
+            [id_detalle_carrito, id_cliente]
+        );
+
+        if (filas.length === 0) {
+            await connection.rollback();
+            return res.status(404).json({
+                message: 'No se encontró el producto en tu carrito'
+            });
+        }
+
+        const stockDisponible = Number(filas[0].stock_disponible);
+
+        if (nuevaCantidad > stockDisponible) {
+            await connection.rollback();
+            return res.status(400).json({
+                message: `Stock insuficiente. Máximo disponible: ${stockDisponible}`
+            });
+        }
+
+        await connection.query(
+            queryCar.updateCantidadDetalle,
+            [nuevaCantidad, id_detalle_carrito]
+        );
+
+        await connection.query(
+            queryCar.updateCantidadReserva,
+            [nuevaCantidad, id_detalle_carrito]
+        );
+
+        await connection.commit();
+
+        return res.status(200).json({
+            message: 'Cantidad actualizada correctamente',
+            id_detalle_carrito,
+            cantidad: nuevaCantidad
+        });
+
+    } catch (error) {
+        if (connection) {
+            await connection.rollback();
+        }
+
+        console.error('Error al actualizar cantidad del carrito:', error);
+
+        return res.status(500).json({
+            message: 'Error al actualizar la cantidad del producto'
+        });
+    } finally {
+        if (connection) {
+            connection.release();
+        }
+    }
+};
+
 export default {
     INcarritoController,
     OUTcarritoController,
+    updateCantidadCarritoController,
     deleteProductoCarritoController
 };

@@ -8,6 +8,7 @@ const router = express.Router();
 
 router.post('/', verificarToken, carritoController.INcarritoController);
 router.get('/', verificarToken, carritoController.OUTcarritoController);
+router.put('/', verificarToken, carritoController.updateCantidadCarritoController);
 router.delete('/', verificarToken, carritoController.deleteProductoCarritoController)
 
 
