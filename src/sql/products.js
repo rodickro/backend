@@ -12,6 +12,24 @@ const selectAllProductsWhitFilter = `
         subcat.nombre AS Subcategoria,
         ma.nombre AS Marca,
 
+        CASE
+            WHEN COALESCE(
+                F_verificarPromocion(pro.id_producto, pro.precio),
+                0
+            ) > 0 THEN 1
+            ELSE 0
+        END AS Descuento,
+
+        COALESCE(
+            F_verificarPromocion(pro.id_producto, pro.precio),
+            0
+        ) AS monto_descuento,
+
+        F_calcularPrecioFinal(
+            pro.id_producto,
+            pro.precio
+        ) AS precio_final,
+
         COALESCE(
             (
                 SELECT GROUP_CONCAT(
@@ -53,6 +71,7 @@ const alterProductData = 'UPDATE producto SET ';
 const deleteProduct = 'DELETE FROM producto WHERE id_producto = ?';
 
 // Obtener los detalles y descuentos de un producto
+
 const productoInfo = `
     SELECT
         pr.id_producto AS idproducto,
@@ -70,8 +89,7 @@ const productoInfo = `
             WHEN COALESCE(
                 F_verificarPromocion(pr.id_producto, pr.precio),
                 0
-            ) > 0
-            THEN 1
+            ) > 0 THEN 1
             ELSE 0
         END AS Descuento,
 
@@ -80,9 +98,9 @@ const productoInfo = `
             0
         ) AS monto_descuento,
 
-        pr.precio - COALESCE(
-            F_verificarPromocion(pr.id_producto, pr.precio),
-            0
+        F_calcularPrecioFinal(
+            pr.id_producto,
+            pr.precio
         ) AS precio_final
 
     FROM producto pr
@@ -97,6 +115,7 @@ const productoInfo = `
 
     WHERE pr.id_producto = ?
 `;
+
 
 // Obtener variantes con su talla, color y stock disponible
 const showVariants = `
